@@ -7,7 +7,7 @@ import { ParticleBackground } from '@/components/ParticleBackground';
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-black text-white relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-gray-900 to-black text-white relative overflow-hidden">
       <ParticleBackground />
       <Hero />
       <Timeline />
