@@ -27,17 +27,15 @@ function StarField() {
   });
 
   return (
-    <group rotation={[0, 0, Math.PI / 4]}>
-      <Points ref={ref} positions={particlesPosition} stride={3} frustumCulled={false}>
-        <PointMaterial
-          transparent
-          color="#00ffff"
-          size={0.8}
-          sizeAttenuation={true}
-          depthWrite={false}
-        />
-      </Points>
-    </group>
+    <Points ref={ref} positions={particlesPosition} stride={3} frustumCulled={false}>
+      <PointMaterial
+        transparent
+        color="#00ffff"
+        size={0.8}
+        sizeAttenuation={true}
+        depthWrite={false}
+      />
+    </Points>
   );
 }
 
