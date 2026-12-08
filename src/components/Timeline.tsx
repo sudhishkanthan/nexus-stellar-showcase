@@ -1,21 +1,32 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Briefcase, Cpu, Gamepad2, Zap } from 'lucide-react';
+import { motion } from 'framer-motion';
 
-import React, { useState } from 'react';
-import { Briefcase, Video, Gamepad2, Clock, Calendar } from 'lucide-react';
+interface TimelineItem {
+  id: number;
+  title: string;
+  description: string;
+  date: string;
+  status: string;
+  color: string;
+  category: string;
+}
 
-const timelineData = [
+// Helper function to convert title to URL slug
+const titleToSlug = (title: string) => {
+  return title.toLowerCase().replace(/\s+/g, '-').replace(/&/g, 'and');
+};
+
+const timelineData: TimelineItem[] = [
   {
     id: 1,
     title: "Office Boy Solutions",
     description: "Complete office management and automation solutions",
     date: "Aug 2025",
     status: "Planning",
-    progress: 25,
     color: "from-gray-700 to-gray-900",
-    projects: [
-      { name: "Finglow", date: "Aug 2025", status: "Development", progress: 40 },
-      { name: "Taskmaster", date: "Dec 2025", status: "Planning", progress: 15 },
-      { name: "Office Boy Suite", date: "Apr 2026", status: "Concept", progress: 5 }
-    ]
+    category: "Office"
   },
   {
     id: 2,
@@ -23,13 +34,8 @@ const timelineData = [
     description: "Advanced multimedia and content creation platform",
     date: "TBD",
     status: "In Development",
-    progress: 60,
     color: "from-slate-700 to-slate-900",
-    projects: [
-      { name: "PH Video Suite", date: "TBD", status: "Development", progress: 70 },
-      { name: "PH Audio Station", date: "TBD", status: "Beta", progress: 85 }
-    ],
-    category: "Video Editing and DAW"
+    category: "Multimedia"
   },
   {
     id: 3,
@@ -37,144 +43,129 @@ const timelineData = [
     description: "Interactive entertainment and gaming experiences",
     date: "Jun 2025",
     status: "Active Development",
-    progress: 45,
     color: "from-zinc-700 to-zinc-900",
-    projects: [
-      { name: "Duckey", date: "Jun 2025", status: "Alpha", progress: 60 },
-      { name: "Duckey: Reloaded", date: "Nov 2025", status: "Development", progress: 30 },
-      { name: "Kelly Covert", date: "TBD", status: "Concept", progress: 10 }
-    ]
+    category: "Games"
   }
 ];
 
-export const Timeline = () => {
-  const [activeProject, setActiveProject] = useState(0);
+export const Timeline: React.FC = () => {
+  const [hoveredItem, setHoveredItem] = useState<number | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
 
-  const getIcon = (index: number) => {
-    switch (index) {
-      case 0: return <Briefcase className="w-5 h-5 text-gray-300" />;
-      case 1: return <Video className="w-5 h-5 text-gray-300" />;
-      case 2: return <Gamepad2 className="w-5 h-5 text-gray-300" />;
-      default: return <Clock className="w-5 h-5 text-gray-300" />;
+  useEffect(() => {
+    setIsVisible(true);
+  }, []);
+
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.2,
+        delayChildren: 0.3
+      }
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Development': return 'bg-blue-900/30 text-blue-300 border-blue-700';
-      case 'Alpha': case 'Beta': return 'bg-green-900/30 text-green-300 border-green-700';
-      case 'Planning': case 'Concept': return 'bg-yellow-900/30 text-yellow-300 border-yellow-700';
-      case 'Active Development': case 'In Development': return 'bg-purple-900/30 text-purple-300 border-purple-700';
-      default: return 'bg-gray-900/30 text-gray-300 border-gray-700';
+  const itemVariant = {
+    hidden: { opacity: 0, x: -20 },
+    show: { opacity: 1, x: 0, transition: { duration: 0.5 } }
+  };
+
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case "Office":
+        return <Briefcase className="w-6 h-6 text-gray-300" />;
+      case "Multimedia":
+        return <Cpu className="w-6 h-6 text-gray-300" />;
+      case "Games":
+        return <Gamepad2 className="w-6 h-6 text-gray-300" />;
+      default:
+        return <Zap className="w-6 h-6 text-gray-300" />;
     }
   };
 
   return (
-    <section className="py-20 px-6 relative bg-black">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-5xl font-bold mb-6 bg-gradient-to-r from-gray-200 to-gray-500 bg-clip-text text-transparent">
-            Development Timeline
-          </h2>
-          <p className="text-lg text-gray-400 max-w-3xl mx-auto mb-6">
-            Strategic roadmap and project development phases
-          </p>
-          <div className="w-40 h-1 bg-gradient-to-r from-transparent via-gray-600 to-transparent mx-auto"></div>
-        </div>
+    <motion.section 
+      id="timeline" 
+      className="py-20 px-6 relative bg-gradient-to-b from-gray-950 via-slate-900 to-gray-900 text-gray-100"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: isVisible ? 1 : 0 }}
+      transition={{ duration: 0.8, ease: "easeOut" }}
+    >
+      <div className="container mx-auto px-4">
+        <motion.h2 
+          className="text-4xl font-extrabold text-center mb-16 text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-500"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: isVisible ? 1 : 0, y: isVisible ? 0 : -20 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+        >
+          Our Stellar Journey
+        </motion.h2>
 
-        <div className="relative">
-          {/* Vertical timeline line */}
-          <div className="absolute left-1/2 transform -translate-x-1/2 w-px h-full bg-gradient-to-b from-gray-700 via-gray-600 to-gray-700"></div>
-          
-          <div className="space-y-16">
-            {timelineData.map((division, index) => (
-              <div
-                key={division.id}
-                className={`relative flex ${index % 2 === 0 ? 'justify-start' : 'justify-end'}`}
-                onMouseEnter={() => setActiveProject(index)}
-              >
-                {/* Timeline dot */}
-                <div className="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-gray-800 border-2 border-gray-600 rounded-full z-10"></div>
-                
-                {/* Content card */}
-                <div className={`w-5/12 ${index % 2 === 0 ? 'pr-8' : 'pl-8'}`}>
-                  <div className={`group relative p-6 rounded-xl border border-gray-800 bg-gradient-to-br from-gray-900/90 to-black/80 backdrop-blur-sm hover:border-gray-700 transition-all duration-500 ${
-                    activeProject === index ? 'border-gray-600 shadow-lg shadow-gray-800/20' : ''
-                  }`}>
-                    
-                    {/* Header */}
-                    <div className="flex items-center mb-4">
-                      <div className={`p-3 rounded-lg bg-gradient-to-r ${division.color} mr-4 border border-gray-700`}>
-                        {getIcon(index)}
-                      </div>
-                      <div>
-                        <h3 className="text-xl font-bold text-gray-200">{division.title}</h3>
-                        <div className="flex items-center text-gray-500 text-sm">
-                          <Calendar className="w-4 h-4 mr-1" />
-                          <span>{division.date}</span>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <p className="text-gray-400 mb-4 text-sm">{division.description}</p>
-                    
-                    {/* Status and Progress */}
-                    <div className="flex items-center justify-between mb-4">
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(division.status)}`}>
-                        {division.status}
-                      </span>
-                      <div className="flex items-center">
-                        <div className="w-20 h-1.5 bg-gray-800 rounded-full mr-2">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-gray-600 to-gray-500"
-                            style={{ width: `${division.progress}%` }}
-                          ></div>
-                        </div>
-                        <span className="text-xs text-gray-500">{division.progress}%</span>
-                      </div>
-                    </div>
+        <motion.div 
+          className="relative w-full flex justify-center items-center py-12"
+          variants={container}
+          initial="hidden"
+          animate="show"
+        >
+          <motion.div 
+            className="absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-500/30 via-cyan-500/30 to-sky-500/30 z-0" 
+            style={{ transform: 'translateY(-50%)' }}
+            initial={{ width: 0 }}
+            animate={{ width: '100%' }}
+            transition={{ duration: 1, delay: 0.5 }}
+          />
 
-                    {/* Projects */}
-                    <div className="space-y-2">
-                      <h4 className="text-sm font-semibold text-gray-300 mb-2">Projects:</h4>
-                      {division.projects.map((project, projectIndex) => (
-                        <div key={projectIndex} className="flex items-center justify-between bg-gray-800/50 rounded-lg p-2 border border-gray-700/50">
-                          <div>
-                            <span className="text-sm text-gray-300 font-medium">{project.name}</span>
-                            <div className="text-xs text-gray-500">{project.date}</div>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <span className={`px-2 py-0.5 rounded text-xs border ${getStatusColor(project.status)}`}>
-                              {project.status}
-                            </span>
-                            <div className="w-12 h-1 bg-gray-700 rounded-full">
-                              <div
-                                className="h-full rounded-full bg-gradient-to-r from-gray-500 to-gray-400"
-                                style={{ width: `${project.progress}%` }}
-                              ></div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {division.category && (
-                      <div className="border-t border-gray-800 pt-3 mt-3">
-                        <p className="text-gray-500 text-xs">{division.category}</p>
-                      </div>
-                    )}
+          <div className="flex justify-between items-start relative z-10 w-full px-4">
+            <motion.div 
+              className="flex flex-row items-start relative z-10 w-full px-4"
+              variants={container}
+              initial="hidden"
+              animate="show"
+            >
+              {timelineData.map((item, index) => (
+                <motion.article
+                  key={item.id}
+                  className="flex flex-col items-center w-1/3 px-2"
+                  variants={itemVariant}
+                  initial="hidden"
+                  animate="show"
+                  onMouseEnter={() => setHoveredItem(index)}
+                  onMouseLeave={() => setHoveredItem(null)}
+                >
+                  <div 
+                    className={`w-12 h-12 rounded-full border-4 border-white shadow-lg flex items-center justify-center bg-gradient-to-br ${item.color} z-20 transition-transform duration-300 ${hoveredItem === index ? 'scale-110' : ''}`}
+                  >
+                    {getCategoryIcon(item.category)}
                   </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
 
-        <div className="text-center mt-16">
-          <div className="w-40 h-1 bg-gradient-to-r from-transparent via-gray-600 to-transparent mx-auto mb-4"></div>
-          <p className="text-gray-500 text-sm">Nexus Path Studios - Pioneering the Future</p>
-        </div>
+                  <div 
+                    className={`mt-6 p-6 rounded-xl shadow-lg w-full transition-all duration-300 ${hoveredItem === index ? 'transform -translate-y-2' : ''}`}
+                    style={{
+                      background: item.color 
+                        ? `linear-gradient(135deg, ${(item.color.split(' ')[0] || 'from-gray-700').replace('from-', '')}, ${(item.color.split(' ')[2] || 'to-gray-900').replace('to-', '')})`
+                        : 'linear-gradient(135deg, #4b5563, #1f2937)'
+                    }}
+                  >
+                    <h3 className="text-xl font-bold text-white mb-2">{item.title}</h3>
+                    <p className="text-sm text-gray-200">
+                      {item.date} - <span className="font-semibold text-blue-300">{item.status}</span>
+                    </p>
+                    <p className="text-sm text-gray-100 mt-2">{item.description}</p>
+                    <Link 
+                      to={`/${titleToSlug(item.title)}`} 
+                      className="inline-block mt-4 text-sm font-semibold py-2 px-4 rounded-lg bg-white/10 text-white hover:bg-white/20 transition-colors backdrop-blur-sm"
+                    >
+                      View Details
+                    </Link>
+                  </div>
+                </motion.article>
+              ))}
+            </motion.div>
+          </div>
+        </motion.div>
       </div>
-    </section>
+    </motion.section>
   );
 };

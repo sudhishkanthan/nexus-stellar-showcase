@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Rocket, Star, Timer } from 'lucide-react';
+import { FadeIn } from './animations/FadeIn';
 
 const projects = [
   {
@@ -33,6 +34,7 @@ const projects = [
 ];
 
 export const Projects = () => {
+  const [hoveredProject, setHoveredProject] = React.useState<number | null>(null);
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'Live': return 'bg-green-900/30 text-green-300 border border-green-700';
@@ -43,10 +45,10 @@ export const Projects = () => {
   };
 
   return (
-    <section className="py-20 px-6 relative bg-gradient-to-b from-black to-gray-900">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-5xl font-bold mb-6 bg-gradient-to-r from-gray-200 to-gray-500 bg-clip-text text-transparent">
+    <section className="py-12 relative">
+      <FadeIn className="max-w-7xl mx-auto px-4" delay={0.2}>
+        <div className="text-center mb-12">
+          <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-gray-100 to-gray-400 bg-clip-text text-transparent">
             Featured Projects
           </h2>
           <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-6">
@@ -59,8 +61,14 @@ export const Projects = () => {
           {projects.map((project, index) => (
             <div
               key={project.id}
-              className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900/90 to-black/80 backdrop-blur-sm border border-gray-800 hover:border-gray-700 transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-gray-900/50"
-              style={{ animationDelay: `${index * 0.2}s` }}
+              className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900/90 to-black/80 backdrop-blur-sm border border-gray-800 transition-all duration-500 hover:shadow-2xl hover:shadow-gray-900/50"
+              onMouseEnter={() => setHoveredProject(index)}
+              onMouseLeave={() => setHoveredProject(null)}
+              style={{
+                animationDelay: `${index * 0.2}s`,
+                transform: hoveredProject === index ? 'scale(1.05) translateY(-5px)' : 'scale(1) translateY(0px)',
+                borderColor: hoveredProject === index ? 'rgba(110, 231, 183, 0.7)' : 'rgba(55, 65, 81, 1)' // Using emerald-300 for hover, gray-800 for normal
+              }}
             >
               {/* Project Image */}
               <div className="relative h-48 overflow-hidden">
@@ -73,22 +81,20 @@ export const Projects = () => {
                 
                 {/* Status Badge */}
                 <div className="absolute top-4 right-4">
-                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(project.status)}`}>
+                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(project.status)} ${hoveredProject === index ? 'opacity-100' : 'opacity-80 group-hover:opacity-100'} transition-opacity`}>
                     {project.status}
                   </span>
                 </div>
 
                 {/* Icon */}
-                <div className="absolute bottom-4 left-4">
-                  <div className="p-2 rounded-lg bg-gray-800/80 backdrop-blur-sm border border-gray-700">
-                    <project.icon className="w-6 h-6 text-gray-300" />
-                  </div>
+                <div className={`absolute bottom-4 left-4 p-2 rounded-lg bg-gray-800/80 backdrop-blur-sm border border-gray-700 ${hoveredProject === index ? 'border-emerald-500/70' : 'border-gray-700'} transition-colors`}>
+                  <project.icon className={`w-6 h-6 ${hoveredProject === index ? 'text-emerald-300' : 'text-gray-300'} transition-colors`} />
                 </div>
               </div>
 
               {/* Project Content */}
               <div className="p-6">
-                <h3 className="text-xl font-bold text-gray-200 mb-3 group-hover:text-gray-100 transition-colors duration-300">
+                <h3 className={`text-xl font-bold mb-3 group-hover:text-gray-100 transition-colors duration-300 ${hoveredProject === index ? 'text-emerald-300' : 'text-gray-200'}`}>
                   {project.title}
                 </h3>
                 <p className="text-gray-400 mb-4 text-sm leading-relaxed">
@@ -100,7 +106,7 @@ export const Projects = () => {
                   {project.tech.map((tech, techIndex) => (
                     <span
                       key={techIndex}
-                      className="px-2 py-1 text-xs rounded-md bg-gray-800/50 text-gray-400 border border-gray-700"
+                      className={`px-2 py-1 text-xs rounded-md bg-gray-800/50 border ${hoveredProject === index ? 'text-emerald-200 border-emerald-700/50' : 'text-gray-400 border-gray-700'} transition-all`}
                     >
                       {tech}
                     </span>
@@ -108,14 +114,19 @@ export const Projects = () => {
                 </div>
 
                 {/* Action Button */}
-                <button className="w-full py-3 bg-gradient-to-r from-gray-700 to-gray-800 rounded-lg font-semibold text-gray-200 hover:from-gray-600 hover:to-gray-700 transition-all duration-300 transform hover:scale-105 border border-gray-600 hover:border-gray-500">
+                <button className={`w-full py-3 rounded-lg font-semibold transition-all duration-300 transform border ${hoveredProject === index ? 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white scale-105 border-emerald-500' : 'bg-gradient-to-r from-gray-700 to-gray-800 text-gray-200 hover:from-gray-600 hover:to-gray-700 border-gray-600 hover:border-gray-500'}`}>
                   Explore Project
                 </button>
               </div>
             </div>
           ))}
+          {/* The map function above now handles all project cards */}
         </div>
-      </div>
+      </FadeIn>
     </section>
   );
 };
+
+// Remove the old static card structure as it's now dynamically generated by the map function
+
+export default Projects;

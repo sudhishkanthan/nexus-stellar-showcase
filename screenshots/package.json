@@ -1,0 +1,12 @@
+{
+  "name": "screenshot-utility",
+  "version": "1.0.0",
+  "description": "Utility to capture screenshots of the website",
+  "main": "capture.js",
+  "scripts": {
+    "capture": "node capture.js"
+  },
+  "dependencies": {
+    "puppeteer": "^21.0.0"
+  }
+}
